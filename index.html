@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1200">
+<title>산림사업 지출서류 자동화 시스템</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+:root{
+  --green:#2E7D32;
+  --green-dark:#1B5E20;
+  --gray:#F5F5F5;
+  --line:#D0D0D0;
+  --line-dark:#9E9E9E;
+  --text:#212121;
+  --text-sub:#616161;
+  --red:#C62828;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:"Pretendard","Noto Sans KR",sans-serif;
+  color:var(--text);
+  background:#FFFFFF;
+  font-size:14px;
+  line-height:1.5;
+}
+button{font-family:inherit;font-size:13px;cursor:pointer;}
+input,select,textarea{font-family:inherit;font-size:13px;}
+
+/* ===== Header ===== */
+header{
+  background:var(--green);
+  color:#fff;
+  padding:0 24px;
+  height:52px;
+  display:flex;
+  align-items:center;
+  border-bottom:3px solid var(--green-dark);
+}
+header h1{font-size:16px;font-weight:700;margin:0;}
+header .ver{font-size:12px;font-weight:400;margin-left:8px;opacity:.85;}
+
+/* ===== Tabs ===== */
+nav.tabs{
+  display:flex;
+  background:var(--gray);
+  border-bottom:1px solid var(--line-dark);
+}
+nav.tabs button{
+  background:transparent;
+  border:none;
+  border-right:1px solid var(--line);
+  padding:12px 28px;
+  font-size:14px;
+  color:var(--text-sub);
+  font-weight:500;
+}
+nav.tabs button.active{
+  background:#fff;
+  color:var(--green);
+  font-weight:700;
+  border-bottom:2px solid var(--green);
+  margin-bottom:-1px;
+}
+
+/* ===== Layout ===== */
+main{padding:20px 24px 60px;max-width:1200px;}
+.page{display:none;}
+.page.active{display:block;}
+h2.title{font-size:18px;margin:0 0 16px;padding-bottom:8px;border-bottom:2px solid var(--green);}
+h3.sec{font-size:14px;margin:24px 0 8px;color:var(--green-dark);}
+
+/* ===== Panels ===== */
+.panel{border:1px solid var(--line);background:#fff;margin-bottom:16px;}
+.panel-head{background:var(--gray);padding:8px 12px;font-weight:700;font-size:13px;border-bottom:1px solid var(--line);}
+.panel-body{padding:14px;}
+
+/* ===== Forms ===== */
+.form-grid{display:grid;grid-template-columns:120px 1fr 120px 1fr;gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line);}
+.form-grid .lbl{background:var(--gray);padding:8px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-weight:600;font-size:13px;display:flex;align-items:center;}
+.form-grid .val{padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;}
+.form-grid .val.full{grid-column:span 3;}
+.form-grid input[type=text]{width:100%;padding:6px 8px;border:1px solid var(--line);}
+.form-grid input[type=file]{font-size:12px;}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-offset:-1px;}
+
+/* ===== Buttons ===== */
+.btn{padding:8px 16px;border:1px solid var(--line-dark);background:#fff;color:var(--text);font-weight:600;}
+.btn:hover{background:var(--gray);}
+.btn-primary{background:var(--green);color:#fff;border-color:var(--green-dark);}
+.btn-primary:hover{background:var(--green-dark);}
+.btn-danger{color:var(--red);border-color:var(--red);}
+.btn-danger:hover{background:#FDECEA;}
+.btn-sm{padding:4px 10px;font-size:12px;}
+.btn-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+
+/* ===== Tables ===== */
+table.grid{border-collapse:collapse;width:100%;}
+table.grid th,table.grid td{border:1px solid var(--line);padding:6px 8px;font-size:13px;}
+table.grid th{background:var(--gray);font-weight:700;}
+table.grid td.num{text-align:right;}
+table.grid input{width:100%;border:1px solid transparent;background:transparent;padding:4px;}
+table.grid input:focus{border:1px solid var(--green);background:#fff;}
+table.grid tr:hover td{background:#FAFAFA;}
+.total-row td{background:#E8F5E9;font-weight:700;}
+
+/* ===== Steps ===== */
+.steps{display:flex;gap:0;margin-bottom:20px;border:1px solid var(--line);}
+.step{flex:1;padding:10px;text-align:center;background:var(--gray);border-right:1px solid var(--line);font-size:13px;color:var(--text-sub);}
+.step:last-child{border-right:none;}
+.step.active{background:var(--green);color:#fff;font-weight:700;}
+.step .n{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#fff;color:var(--green);font-weight:700;margin-right:6px;font-size:12px;}
+.step.active .n{background:#fff;color:var(--green);}
+
+.notice{background:#FFF8E1;border:1px solid #FFE082;padding:10px 12px;font-size:13px;margin-bottom:14px;}
+.muted{color:var(--text-sub);font-size:12px;}
+.empty{padding:30px;text-align:center;color:var(--text-sub);border:1px dashed var(--line-dark);background:var(--gray);}
+
+/* search bar */
+.searchbar{display:flex;gap:8px;margin-bottom:12px;align-items:center;}
+.searchbar input{padding:7px 10px;border:1px solid var(--line-dark);width:280px;}
+
+/* date readout */
+.date-grid{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);}
+.date-grid .dc{border-right:1px solid var(--line);padding:8px;text-align:center;}
+.date-grid .dc:last-child{border-right:none;}
+.date-grid .dc .dl{font-size:12px;color:var(--text-sub);}
+.date-grid .dc .dv{font-weight:700;margin-top:4px;}
+.date-grid .dc.off{opacity:.4;}
+
+/* ===== Document preview ===== */
+#previewArea{background:#E0E0E0;padding:20px;}
+.doc{background:#fff;width:760px;margin:0 auto 24px;padding:40px 48px;border:1px solid #bbb;font-size:13px;color:#000;}
+.doc h1.dt{text-align:center;font-size:26px;letter-spacing:14px;margin:0 0 24px;font-weight:800;border-bottom:3px double #000;padding-bottom:12px;}
+.doc table{border-collapse:collapse;width:100%;margin:6px 0;}
+.doc table td,.doc table th{border:1px solid #000;padding:6px 8px;}
+.doc table th{background:#eee;}
+.doc .rt{text-align:right;}
+.doc .ct{text-align:center;}
+.doc .stamp-wrap{position:relative;display:inline-block;}
+.doc .stamp{position:absolute;right:-44px;top:50%;transform:translateY(-50%);width:48px;height:48px;}
+.doc .sign-tbl td{height:48px;}
+.doc .doc-foot{margin-top:30px;text-align:center;font-size:15px;font-weight:700;}
+.doc .meta{display:flex;justify-content:space-between;margin-bottom:8px;}
+.doc .attach{margin-top:16px;}
+.doc .attach img{max-width:100%;border:1px solid #ccc;margin-top:6px;}
+
+@page{size:A4;margin:15mm;}
+@media print{
+  html,body{background:#fff;}
+  header,nav.tabs,.no-print,.steps,.btn-row,.panel-head,h2.title{display:none !important;}
+  /* 미리보기 영역만 인쇄 */
+  main>section:not(#page-create){display:none !important;}
+  #page-create>.panel{display:none !important;}
+  #previewArea{background:#fff;padding:0;display:block !important;}
+  .doc{border:none;margin:0;page-break-after:always;width:auto;padding:0;font-size:12px;}
+  .doc:last-child{page-break-after:auto;}
+  .doc h1.dt{font-size:24px;}
+  .doc .attach{page-break-inside:avoid;}
+  main{padding:0;max-width:none;}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>산림사업 지출서류 자동화 시스템</h1>
+  <span class="ver">v1.0</span>
+</header>
+
+<nav class="tabs no-print">
+  <button data-tab="create" class="active" onclick="switchTab('create')">지출서류 생성</button>
+  <button data-tab="company" onclick="switchTab('company')">업체관리</button>
+  <button data-tab="history" onclick="switchTab('history')">생성내역 조회</button>
+</nav>
+
+<main>
+
+<!-- ===================== 지출서류 생성 ===================== -->
+<section id="page-create" class="page active">
+  <h2 class="title">지출서류 생성</h2>
+
+  <div class="steps no-print">
+    <div class="step active"><span class="n">1</span>업체 선택</div>
+    <div class="step active"><span class="n">2</span>사업 정보</div>
+    <div class="step active"><span class="n">3</span>물품 입력</div>
+    <div class="step active"><span class="n">4</span>서류 생성</div>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="panel no-print">
+    <div class="panel-head">Step 1. 업체 선택</div>
+    <div class="panel-body">
+      <div class="form-grid" style="grid-template-columns:120px 1fr;">
+        <div class="lbl">업체 선택</div>
+        <div class="val">
+          <select id="companySelect" style="padding:7px;min-width:320px;" onchange="onCompanyPick()"></select>
+          <button class="btn btn-sm" style="margin-left:8px;" onclick="switchTab('company')">신규 업체 등록</button>
+        </div>
+      </div>
+      <div id="companyInfo" class="muted" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="panel no-print">
+    <div class="panel-head">Step 2. 사업 정보 입력</div>
+    <div class="panel-body">
+      <div class="form-grid" style="grid-template-columns:120px 1fr;">
+        <div class="lbl">사업명</div>
+        <div class="val"><input type="text" id="projName" placeholder="예: 등산로 정비사업"></div>
+        <div class="lbl">구매 목적</div>
+        <div class="val"><input type="text" id="projPurpose" placeholder="예: 등산로 정비를 위한 자재 구매"></div>
+        <div class="lbl">견적서 작성일</div>
+        <div class="val"><input type="date" id="quoteDate" style="padding:6px;" onchange="recalcDates()"></div>
+      </div>
+      <h3 class="sec">자동 산출 날짜</h3>
+      <div class="date-grid" id="dateGrid"></div>
+      <p class="muted">승낙서: 견적일 +2영업일 · 거래명세서: 승낙일 +1영업일 · 검수조서: 거래명세서와 동일 (주말 제외)</p>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="panel no-print">
+    <div class="panel-head">Step 3. 물품 입력</div>
+    <div class="panel-body">
+      <table class="grid" id="itemTable">
+        <thead>
+          <tr>
+            <th style="width:34px;">No</th>
+            <th>물품명</th>
+            <th style="width:130px;">규격</th>
+            <th style="width:70px;">수량</th>
+            <th style="width:110px;">단가</th>
+            <th style="width:130px;">금액</th>
+            <th style="width:120px;">비고</th>
+            <th style="width:40px;"></th>
+          </tr>
+        </thead>
+        <tbody id="itemBody"></tbody>
+        <tfoot>
+          <tr class="total-row">
+            <td colspan="5" class="ct">합계 금액 (공급가액)</td>
+            <td class="num" id="totalCell">0</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+      <div class="btn-row">
+        <button class="btn btn-sm" onclick="addRow()">+ 행 추가</button>
+      </div>
+      <div class="notice" id="inspectNotice" style="display:none;">총액 3,000,000원 이상 → <b>물품검수조서</b>가 자동 생성됩니다.</div>
+    </div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="panel no-print">
+    <div class="panel-head">Step 4. 서류 생성</div>
+    <div class="panel-body">
+      <div class="btn-row">
+        <button class="btn" onclick="tempSave()">임시 저장</button>
+        <button class="btn btn-primary" onclick="generateDocs()">서류 미리보기</button>
+        <button class="btn" onclick="window.print()">PDF 생성 (인쇄)</button>
+      </div>
+      <p class="muted">PDF 생성은 현재 브라우저 인쇄 기능을 사용합니다. (추후 Google Apps Script 연동 예정)</p>
+    </div>
+  </div>
+
+  <!-- Preview -->
+  <div id="previewArea" style="display:none;"></div>
+</section>
+
+<!-- ===================== 업체관리 ===================== -->
+<section id="page-company" class="page">
+  <h2 class="title">업체관리</h2>
+
+  <div class="panel">
+    <div class="panel-head">데이터 백업 / 복원</div>
+    <div class="panel-body">
+      <p class="muted" style="margin-top:0;">등록한 업체와 생성내역은 이 브라우저에만 저장됩니다. 정기적으로 백업 파일을 내려받아 보관하세요.</p>
+      <div class="btn-row" style="margin-top:0;">
+        <button class="btn" onclick="exportData()">백업 파일 내려받기</button>
+        <button class="btn" onclick="document.getElementById('importFile').click()">백업 파일 불러오기</button>
+        <input type="file" id="importFile" accept="application/json,.json" style="display:none;" onchange="importData(event)">
+        <span id="backupInfo" class="muted" style="align-self:center;"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">업체 검색</div>
+    <div class="panel-body">
+      <div class="searchbar">
+        <input type="text" id="companySearch" placeholder="업체명 또는 사업자등록번호" oninput="renderCompanyList()">
+        <button class="btn btn-sm" onclick="document.getElementById('companySearch').value='';renderCompanyList()">초기화</button>
+      </div>
+      <table class="grid">
+        <thead>
+          <tr><th style="width:40px;">No</th><th>업체명</th><th>대표자</th><th>사업자번호</th><th>전화번호</th><th style="width:160px;">관리</th></tr>
+        </thead>
+        <tbody id="companyListBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head" id="companyFormTitle">업체 신규 등록</div>
+    <div class="panel-body">
+      <input type="hidden" id="companyId">
+
+      <h3 class="sec">OCR 자동 등록 (선택)</h3>
+      <div class="notice">
+        사업자등록증 / 통장사본을 업로드하면 한국어 OCR로 자동 추출합니다. 추출 결과는 항상 수정할 수 있습니다.<br>
+        OCR.Space API 키:
+        <input type="text" id="ocrKey" placeholder="발급받은 키 입력 (미입력 시 무료 테스트 키)" style="width:280px;padding:4px 6px;" onchange="saveOcrKey()">
+        <span class="muted">· <a href="https://ocr.space/ocrapi/freekey" target="_blank" rel="noopener">무료 키 발급(1분)</a> · 무료 키는 1MB 이하 권장</span>
+      </div>
+      <div class="form-grid" style="grid-template-columns:120px 1fr 120px 1fr;">
+        <div class="lbl">사업자등록증</div>
+        <div class="val"><input type="file" id="fileBizLicense" accept="image/*" onchange="onFile(event,'bizLicense')"></div>
+        <div class="lbl">통장사본</div>
+        <div class="val"><input type="file" id="fileBankbook" accept="image/*" onchange="onFile(event,'bankbook')"></div>
+        <div class="lbl">도장 이미지</div>
+        <div class="val full"><input type="file" id="fileStamp" accept="image/*" onchange="onFile(event,'stamp')"> <span id="stampPreview" class="muted"></span></div>
+      </div>
+      <div id="ocrStatus" class="muted" style="margin-top:8px;min-height:18px;"></div>
+      <details id="ocrRawWrap" style="display:none;margin-top:6px;">
+        <summary class="muted" style="cursor:pointer;">OCR 원문 보기 (수동 확인용)</summary>
+        <pre id="ocrRaw" style="white-space:pre-wrap;background:var(--gray);border:1px solid var(--line);padding:8px;font-size:12px;max-height:180px;overflow:auto;"></pre>
+      </details>
+
+      <h3 class="sec">업체 정보</h3>
+      <div class="form-grid">
+        <div class="lbl">업체명</div><div class="val"><input type="text" id="c_name"></div>
+        <div class="lbl">대표자명</div><div class="val"><input type="text" id="c_ceo"></div>
+        <div class="lbl">사업자등록번호</div><div class="val"><input type="text" id="c_bizNo" placeholder="000-00-00000"></div>
+        <div class="lbl">전화번호</div><div class="val"><input type="text" id="c_phone"></div>
+        <div class="lbl">주소</div><div class="val" style="grid-column:span 3;"><input type="text" id="c_address"></div>
+        <div class="lbl">업태</div><div class="val"><input type="text" id="c_bizType"></div>
+        <div class="lbl">종목</div><div class="val"><input type="text" id="c_bizItem"></div>
+      </div>
+
+      <h3 class="sec">계좌 정보</h3>
+      <div class="form-grid">
+        <div class="lbl">은행명</div><div class="val"><input type="text" id="c_bankName"></div>
+        <div class="lbl">예금주</div><div class="val"><input type="text" id="c_accountHolder"></div>
+        <div class="lbl">계좌번호</div><div class="val" style="grid-column:span 3;"><input type="text" id="c_accountNo"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveCompany()">저장</button>
+        <button class="btn" onclick="resetCompanyForm()">새로 입력</button>
+        <button class="btn btn-danger" id="deleteCompanyBtn" style="display:none;" onclick="deleteCompany()">삭제</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 생성내역 조회 ===================== -->
+<section id="page-history" class="page">
+  <h2 class="title">생성내역 조회</h2>
+  <div class="panel">
+    <div class="panel-head">생성 내역</div>
+    <div class="panel-body">
+      <table class="grid">
+        <thead>
+          <tr><th style="width:40px;">No</th><th>생성일</th><th>사업명</th><th>업체명</th><th class="num">총액</th><th>검수조서</th><th style="width:160px;">관리</th></tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ============ Storage ============ */
+const DB={
+  companies(){return JSON.parse(localStorage.getItem('forest_companies')||'[]');},
+  saveCompanies(a){localStorage.setItem('forest_companies',JSON.stringify(a));},
+  history(){return JSON.parse(localStorage.getItem('forest_history')||'[]');},
+  saveHistory(a){localStorage.setItem('forest_history',JSON.stringify(a));},
+};
+
+/* ============ 백업 / 복원 ============ */
+function exportData(){
+  const data={version:1,exportedAt:new Date().toISOString(),
+    companies:DB.companies(),history:DB.history()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const t=new Date();
+  a.href=url;
+  a.download=`산림서류백업_${t.getFullYear()}${pad(t.getMonth()+1)}${pad(t.getDate())}.json`;
+  a.click();URL.revokeObjectURL(url);
+  document.getElementById('backupInfo').textContent=`내려받음 · 업체 ${data.companies.length}곳, 내역 ${data.history.length}건`;
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      if(!Array.isArray(data.companies))throw new Error('형식 오류');
+      const mode=confirm('확인=현재 데이터에 합치기, 취소=현재 데이터를 모두 교체');
+      if(mode){ // merge by id
+        const map={};
+        [...DB.companies(),...data.companies].forEach(c=>map[c.id]=c);
+        DB.saveCompanies(Object.values(map));
+        const hmap={};
+        [...DB.history(),...(data.history||[])].forEach(h=>hmap[h.id]=h);
+        DB.saveHistory(Object.values(hmap).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)));
+      }else{
+        DB.saveCompanies(data.companies);
+        DB.saveHistory(data.history||[]);
+      }
+      renderCompanyList();refreshCompanySelect();
+      document.getElementById('backupInfo').textContent=`불러옴 · 업체 ${DB.companies().length}곳`;
+      alert('복원되었습니다.');
+    }catch(err){alert('백업 파일을 읽을 수 없습니다: '+err.message);}
+    e.target.value='';
+  };
+  r.readAsText(f);
+}
+let uploadBuffer={}; // bizLicense/bankbook/stamp dataURLs while editing
+
+/* ============ Utils ============ */
+function won(n){return (Number(n)||0).toLocaleString('ko-KR');}
+function pad(n){return String(n).padStart(2,'0');}
+const WEEK=['일','월','화','수','목','금','토'];
+function fmtDate(d){if(!d)return '-';return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} (${WEEK[d.getDay()]})`;}
+function fmtDateK(d){if(!d)return '-';return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;}
+function parseDate(s){if(!s)return null;const [y,m,dd]=s.split('-').map(Number);return new Date(y,m-1,dd);}
+function addBusinessDays(date,n){
+  const d=new Date(date.getTime());let added=0;
+  while(added<n){d.setDate(d.getDate()+1);const g=d.getDay();if(g!==0&&g!==6)added++;}
+  return d;
+}
+
+/* ============ Tabs ============ */
+function switchTab(t){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+t).classList.add('active');
+  if(t==='company')renderCompanyList();
+  if(t==='history')renderHistory();
+  if(t==='create')refreshCompanySelect();
+}
+
+/* ============ File upload (dataURL) ============ */
+function onFile(e,key){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    uploadBuffer[key]=r.result;
+    if(key==='stamp'){document.getElementById('stampPreview').innerHTML='도장 등록됨';return;}
+    tryOCR(key,r.result);
+  };
+  r.readAsDataURL(f);
+}
+
+/* ============ OCR (OCR.Space) ============ */
+function saveOcrKey(){localStorage.setItem('forest_ocrkey',document.getElementById('ocrKey').value.trim());}
+function getOcrKey(){return (localStorage.getItem('forest_ocrkey')||'').trim()||'helloworld';}
+function ocrStatus(msg){document.getElementById('ocrStatus').textContent=msg;}
+
+// 캔버스로 가로 최대 1600px, JPEG로 압축 → 업로드 용량 축소(무료 키 1MB 대응)
+function compressImage(dataUrl,maxDim){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{
+      let{width:w,height:h}=img;
+      const scale=Math.min(1,maxDim/Math.max(w,h));
+      w=Math.round(w*scale);h=Math.round(h*scale);
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      res(cv.toDataURL('image/jpeg',0.85));
+    };
+    img.onerror=()=>res(dataUrl);
+    img.src=dataUrl;
+  });
+}
+
+async function tryOCR(key,dataUrl){
+  const labels={bizLicense:'사업자등록증',bankbook:'통장사본'};
+  ocrStatus(labels[key]+' 인식 중...');
+  try{
+    const compact=await compressImage(dataUrl,1600);
+    const form=new FormData();
+    form.append('base64Image',compact);
+    form.append('language','kor');
+    form.append('OCREngine','1');
+    form.append('scale','true');
+    form.append('detectOrientation','true');
+    form.append('isTable','true');
+    const resp=await fetch('https://api.ocr.space/parse/image',{
+      method:'POST',headers:{apikey:getOcrKey()},body:form
+    });
+    const data=await resp.json();
+    if(data.IsErroredOnProcessing){
+      ocrStatus('OCR 오류: '+([].concat(data.ErrorMessage).join(' '))+' — 직접 입력하세요.');
+      return;
+    }
+    const text=(data.ParsedResults&&data.ParsedResults[0]&&data.ParsedResults[0].ParsedText)||'';
+    document.getElementById('ocrRaw').textContent=text;
+    document.getElementById('ocrRawWrap').style.display='block';
+    const filled = key==='bizLicense'?parseBizLicense(text):parseBankbook(text);
+    ocrStatus(filled.length
+      ? labels[key]+' 인식 완료 — 자동 입력: '+filled.join(', ')+' (확인·수정하세요)'
+      : labels[key]+' 인식했으나 항목을 못 찾았습니다. 원문을 보고 직접 입력하세요.');
+  }catch(err){
+    ocrStatus('OCR 호출 실패: '+err.message+' — 직접 입력하세요.');
+  }
+}
+
+function setIfEmpty(id,val){
+  if(!val)return false;
+  const el=document.getElementById(id);
+  el.value=val.trim();return true;
+}
+function lineAfterLabel(text,labels){
+  // "라벨 : 값" 또는 라벨 다음 토큰 추출
+  for(const lb of labels){
+    const re=new RegExp(lb+'\\s*[:：]?\\s*([^\\n]+)');
+    const m=text.match(re);
+    if(m&&m[1]){
+      let v=m[1].replace(/^[\s:：\-]+/,'').trim();
+      if(v)return v;
+    }
+  }
+  return '';
+}
+function parseBizLicense(text){
+  const done=[];
+  const bizNo=(text.match(/\d{3}\s*-\s*\d{2}\s*-\s*\d{5}/)||[])[0];
+  if(bizNo&&setIfEmpty('c_bizNo',bizNo.replace(/\s/g,'')))done.push('사업자번호');
+  const name=lineAfterLabel(text,['상\\s*호','법인명','단체명']);
+  if(name&&setIfEmpty('c_name',name))done.push('업체명');
+  const ceo=lineAfterLabel(text,['성\\s*명','대\\s*표\\s*자','대표자명']);
+  if(ceo&&setIfEmpty('c_ceo',ceo.split(/\s/)[0]))done.push('대표자');
+  const addr=lineAfterLabel(text,['사업장\\s*소재지','사업장소재지','소\\s*재\\s*지','주\\s*소']);
+  if(addr&&setIfEmpty('c_address',addr))done.push('주소');
+  const type=lineAfterLabel(text,['업\\s*태']);
+  if(type&&setIfEmpty('c_bizType',type))done.push('업태');
+  const item=lineAfterLabel(text,['종\\s*목','종\\s*류']);
+  if(item&&setIfEmpty('c_bizItem',item))done.push('종목');
+  return done;
+}
+const BANKS=['국민','신한','우리','하나','농협','NH','기업','IBK','SC제일','씨티','카카오뱅크','케이뱅크','토스뱅크','새마을금고','새마을','신협','우체국','수협','부산','대구','경남','광주','전북','제주','산업','수출입','신금고','저축은행'];
+function bankFullName(b){
+  const m={'NH':'농협','IBK':'기업'};
+  const base=m[b]||b;
+  // '금고','우체국','뱅크'류는 '은행' 접미사 생략
+  return /금고|우체국|뱅크|저축은행|신협/.test(base)?base:base+'은행';
+}
+function parseBankbook(text){
+  const done=[];
+  const bank=BANKS.find(b=>text.includes(b));
+  if(bank&&setIfEmpty('c_bankName',bankFullName(bank)))done.push('은행명');
+  const acct=(text.match(/\d[\d\-\s]{7,}\d/)||[])[0];
+  if(acct&&setIfEmpty('c_accountNo',acct.replace(/\s/g,'')))done.push('계좌번호');
+  const holder=lineAfterLabel(text,['예금주','예 금 주']);
+  if(holder&&setIfEmpty('c_accountHolder',holder.split(/\s/)[0]))done.push('예금주');
+  return done;
+}
+
+/* ============ 업체관리 ============ */
+function renderCompanyList(){
+  const q=(document.getElementById('companySearch').value||'').trim();
+  const list=DB.companies().filter(c=>!q||c.name.includes(q)||(c.bizNo||'').includes(q));
+  const tb=document.getElementById('companyListBody');
+  if(list.length===0){tb.innerHTML='<tr><td colspan="6"><div class="empty">등록된 업체가 없습니다.</div></td></tr>';return;}
+  tb.innerHTML=list.map((c,i)=>`<tr>
+    <td class="ct">${i+1}</td><td>${esc(c.name)}</td><td class="ct">${esc(c.ceo||'')}</td>
+    <td class="ct">${esc(c.bizNo||'')}</td><td class="ct">${esc(c.phone||'')}</td>
+    <td class="ct">
+      <button class="btn btn-sm" onclick="editCompany('${c.id}')">수정</button>
+      <button class="btn btn-sm" onclick="useCompany('${c.id}')">서류작성</button>
+    </td></tr>`).join('');
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
+
+function resetCompanyForm(){
+  document.getElementById('companyId').value='';
+  ['name','ceo','bizNo','phone','address','bizType','bizItem','bankName','accountHolder','accountNo']
+    .forEach(k=>document.getElementById('c_'+k).value='');
+  ['fileBizLicense','fileBankbook','fileStamp'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('stampPreview').innerHTML='';
+  document.getElementById('ocrStatus').textContent='';
+  document.getElementById('ocrRawWrap').style.display='none';
+  uploadBuffer={};
+  document.getElementById('companyFormTitle').textContent='업체 신규 등록';
+  document.getElementById('deleteCompanyBtn').style.display='none';
+}
+function editCompany(id){
+  const c=DB.companies().find(x=>x.id===id);if(!c)return;
+  document.getElementById('companyId').value=c.id;
+  document.getElementById('c_name').value=c.name||'';
+  document.getElementById('c_ceo').value=c.ceo||'';
+  document.getElementById('c_bizNo').value=c.bizNo||'';
+  document.getElementById('c_phone').value=c.phone||'';
+  document.getElementById('c_address').value=c.address||'';
+  document.getElementById('c_bizType').value=c.bizType||'';
+  document.getElementById('c_bizItem').value=c.bizItem||'';
+  document.getElementById('c_bankName').value=c.bankName||'';
+  document.getElementById('c_accountHolder').value=c.accountHolder||'';
+  document.getElementById('c_accountNo').value=c.accountNo||'';
+  uploadBuffer={bizLicense:c.bizLicense,bankbook:c.bankbook,stamp:c.stamp};
+  document.getElementById('stampPreview').innerHTML=c.stamp?'도장 등록됨':'';
+  document.getElementById('companyFormTitle').textContent='업체 수정';
+  document.getElementById('deleteCompanyBtn').style.display='';
+  window.scrollTo({top:document.body.scrollHeight});
+}
+function saveCompany(){
+  const name=document.getElementById('c_name').value.trim();
+  if(!name){alert('업체명을 입력하세요.');return;}
+  const id=document.getElementById('companyId').value||('c'+Date.now());
+  const c={
+    id,name,
+    ceo:document.getElementById('c_ceo').value.trim(),
+    bizNo:document.getElementById('c_bizNo').value.trim(),
+    phone:document.getElementById('c_phone').value.trim(),
+    address:document.getElementById('c_address').value.trim(),
+    bizType:document.getElementById('c_bizType').value.trim(),
+    bizItem:document.getElementById('c_bizItem').value.trim(),
+    bankName:document.getElementById('c_bankName').value.trim(),
+    accountHolder:document.getElementById('c_accountHolder').value.trim(),
+    accountNo:document.getElementById('c_accountNo').value.trim(),
+    bizLicense:uploadBuffer.bizLicense||null,
+    bankbook:uploadBuffer.bankbook||null,
+    stamp:uploadBuffer.stamp||null,
+  };
+  const arr=DB.companies();const idx=arr.findIndex(x=>x.id===id);
+  if(idx>=0)arr[idx]=c;else arr.push(c);
+  DB.saveCompanies(arr);
+  alert('저장되었습니다.');
+  resetCompanyForm();renderCompanyList();refreshCompanySelect();
+}
+function deleteCompany(){
+  const id=document.getElementById('companyId').value;if(!id)return;
+  if(!confirm('이 업체를 삭제할까요?'))return;
+  DB.saveCompanies(DB.companies().filter(x=>x.id!==id));
+  resetCompanyForm();renderCompanyList();refreshCompanySelect();
+}
+function useCompany(id){
+  switchTab('create');
+  document.getElementById('companySelect').value=id;
+  onCompanyPick();
+}
+
+/* ============ 지출서류 생성 ============ */
+function refreshCompanySelect(){
+  const sel=document.getElementById('companySelect');
+  const cur=sel.value;
+  const arr=DB.companies();
+  sel.innerHTML='<option value="">-- 업체를 선택하세요 --</option>'+
+    arr.map(c=>`<option value="${c.id}">${esc(c.name)} (${esc(c.bizNo||'')})</option>`).join('');
+  if(arr.find(c=>c.id===cur))sel.value=cur;
+}
+function onCompanyPick(){
+  const c=currentCompany();
+  document.getElementById('companyInfo').textContent=c
+    ? `대표자 ${c.ceo||'-'} · 사업자 ${c.bizNo||'-'} · ${c.address||'-'}`
+    : '';
+}
+function currentCompany(){
+  const id=document.getElementById('companySelect').value;
+  return DB.companies().find(c=>c.id===id)||null;
+}
+
+/* items */
+function addRow(name='',spec='',qty='',price='',note=''){
+  const tb=document.getElementById('itemBody');
+  const tr=document.createElement('tr');
+  tr.innerHTML=`
+    <td class="ct idx"></td>
+    <td><input type="text" class="i-name" value="${esc(name)}"></td>
+    <td><input type="text" class="i-spec" value="${esc(spec)}"></td>
+    <td><input type="text" class="i-qty num" value="${qty}" style="text-align:right;" oninput="calc()"></td>
+    <td><input type="text" class="i-price num" value="${price}" style="text-align:right;" oninput="calc()"></td>
+    <td class="num i-amount">0</td>
+    <td><input type="text" class="i-note" value="${esc(note)}"></td>
+    <td class="ct"><button class="btn btn-sm btn-danger" onclick="this.closest('tr').remove();calc()">×</button></td>`;
+  tb.appendChild(tr);
+  calc();
+}
+function calc(){
+  let total=0;
+  document.querySelectorAll('#itemBody tr').forEach((tr,i)=>{
+    tr.querySelector('.idx').textContent=i+1;
+    const q=Number(tr.querySelector('.i-qty').value.replace(/[^0-9.]/g,''))||0;
+    const p=Number(tr.querySelector('.i-price').value.replace(/[^0-9.]/g,''))||0;
+    const amt=q*p;total+=amt;
+    tr.querySelector('.i-amount').textContent=won(amt);
+  });
+  document.getElementById('totalCell').textContent=won(total);
+  document.getElementById('inspectNotice').style.display=total>=3000000?'block':'none';
+  return total;
+}
+function getItems(){
+  return [...document.querySelectorAll('#itemBody tr')].map(tr=>{
+    const q=Number(tr.querySelector('.i-qty').value.replace(/[^0-9.]/g,''))||0;
+    const p=Number(tr.querySelector('.i-price').value.replace(/[^0-9.]/g,''))||0;
+    return {name:tr.querySelector('.i-name').value,spec:tr.querySelector('.i-spec').value,
+      qty:q,price:p,amount:q*p,note:tr.querySelector('.i-note').value};
+  }).filter(it=>it.name||it.amount);
+}
+
+/* dates */
+function getDates(){
+  const q=parseDate(document.getElementById('quoteDate').value);
+  if(!q)return null;
+  const approve=addBusinessDays(q,2);       // 승낙서 +2영업일
+  const trade=addBusinessDays(approve,1);   // 거래명세서 +1영업일
+  return {quote:q,proposal:q,approve,trade,inspect:trade};
+}
+function recalcDates(){
+  const g=document.getElementById('dateGrid');
+  const d=getDates();
+  const cells=[
+    ['견적서',d?.quote],['품의서',d?.proposal],['승낙서',d?.approve],
+    ['거래명세서',d?.trade],['물품검수조서',d?.inspect],
+  ];
+  g.innerHTML=cells.map(([l,v])=>`<div class="dc${v?'':' off'}"><div class="dl">${l}</div><div class="dv">${v?fmtDate(v):'-'}</div></div>`).join('');
+}
+
+/* validation gather */
+function gather(){
+  const c=currentCompany();
+  if(!c){alert('업체를 선택하세요. (업체관리에서 먼저 등록)');return null;}
+  const name=document.getElementById('projName').value.trim();
+  if(!name){alert('사업명을 입력하세요.');return null;}
+  const dates=getDates();
+  if(!dates){alert('견적서 작성일을 입력하세요.');return null;}
+  const items=getItems();
+  if(items.length===0){alert('물품을 1개 이상 입력하세요.');return null;}
+  const total=items.reduce((s,i)=>s+i.amount,0);
+  return {company:c,projName:name,purpose:document.getElementById('projPurpose').value.trim(),dates,items,total};
+}
+
+/* temp save & history */
+function tempSave(){
+  const d=gather();if(!d)return;
+  const arr=DB.history();
+  const rec={
+    id:'h'+Date.now(),createdAt:new Date().toISOString(),
+    projName:d.projName,companyName:d.company.name,bizNo:d.company.bizNo,
+    total:d.total,hasInspect:d.total>=3000000,
+    payload:{
+      companyId:d.company.id,purpose:d.purpose,
+      quoteDate:document.getElementById('quoteDate').value,
+      items:d.items
+    }
+  };
+  arr.unshift(rec);DB.saveHistory(arr);
+  alert('임시 저장되었습니다. (생성내역 조회에서 확인)');
+}
+function renderHistory(){
+  const arr=DB.history();const tb=document.getElementById('historyBody');
+  if(arr.length===0){tb.innerHTML='<tr><td colspan="7"><div class="empty">생성 내역이 없습니다.</div></td></tr>';return;}
+  tb.innerHTML=arr.map((r,i)=>`<tr>
+    <td class="ct">${i+1}</td>
+    <td class="ct">${new Date(r.createdAt).toLocaleString('ko-KR')}</td>
+    <td>${esc(r.projName)}</td><td>${esc(r.companyName)}</td>
+    <td class="num">${won(r.total)}</td>
+    <td class="ct">${r.hasInspect?'생성':'-'}</td>
+    <td class="ct">
+      <button class="btn btn-sm" onclick="loadHistory('${r.id}')">불러오기</button>
+      <button class="btn btn-sm btn-danger" onclick="delHistory('${r.id}')">삭제</button>
+    </td></tr>`).join('');
+}
+function loadHistory(id){
+  const r=DB.history().find(x=>x.id===id);if(!r)return;
+  switchTab('create');
+  refreshCompanySelect();
+  document.getElementById('companySelect').value=r.payload.companyId;onCompanyPick();
+  document.getElementById('projName').value=r.projName;
+  document.getElementById('projPurpose').value=r.payload.purpose||'';
+  document.getElementById('quoteDate').value=r.payload.quoteDate||'';
+  recalcDates();
+  document.getElementById('itemBody').innerHTML='';
+  r.payload.items.forEach(it=>addRow(it.name,it.spec,it.qty,it.price,it.note));
+  if(r.payload.items.length===0)addRow();
+  window.scrollTo({top:0});
+}
+function delHistory(id){
+  if(!confirm('삭제할까요?'))return;
+  DB.saveHistory(DB.history().filter(x=>x.id!==id));renderHistory();
+}
+
+/* ============ 서류 미리보기 ============ */
+function generateDocs(){
+  const d=gather();if(!d)return;
+  const area=document.getElementById('previewArea');
+  let html=docQuote(d)+docProposal(d)+docApproval(d)+docTrade(d);
+  if(d.total>=3000000)html+=docInspect(d);
+  area.innerHTML=html;
+  area.style.display='block';
+  area.scrollIntoView({behavior:'auto'});
+}
+function stampImg(c){return c.stamp?`<img class="stamp" src="${c.stamp}" alt="인">`:'';}
+function itemRows(d,withAmount=true){
+  return d.items.map((it,i)=>`<tr>
+    <td class="ct">${i+1}</td><td>${esc(it.name)}</td><td class="ct">${esc(it.spec)}</td>
+    <td class="ct">${it.qty}</td><td class="rt">${won(it.price)}</td>
+    ${withAmount?`<td class="rt">${won(it.amount)}</td>`:''}
+    <td>${esc(it.note)}</td></tr>`).join('');
+}
+
+function docQuote(d){
+  const c=d.company;
+  return `<div class="doc">
+    <h1 class="dt">견 적 서</h1>
+    <div class="meta"><div>작성일: ${fmtDateK(d.dates.quote)}</div></div>
+    <table><tr><th>사업명</th><td colspan="3">${esc(d.projName)}</td></tr></table>
+    <table>
+      <tr><th colspan="6" style="text-align:left;">공급자</th></tr>
+      <tr><th>상호</th><td><span class="stamp-wrap">${esc(c.name)}${stampImg(c)}</span></td><th>대표자</th><td>${esc(c.ceo||'')}</td><th>사업자번호</th><td>${esc(c.bizNo||'')}</td></tr>
+      <tr><th>주소</th><td colspan="5">${esc(c.address||'')}</td></tr>
+      <tr><th>업태</th><td>${esc(c.bizType||'')}</td><th>종목</th><td>${esc(c.bizItem||'')}</td><th>연락처</th><td>${esc(c.phone||'')}</td></tr>
+    </table>
+    <table>
+      <tr><th style="width:34px;">No</th><th>물품명</th><th>규격</th><th style="width:50px;">수량</th><th style="width:90px;">단가</th><th style="width:100px;">금액</th><th style="width:90px;">비고</th></tr>
+      ${itemRows(d)}
+      <tr><th colspan="5" class="rt">합 계</th><td class="rt">${won(d.total)}</td><td></td></tr>
+    </table>
+    <p class="doc-foot">위와 같이 견적합니다.</p>
+  </div>`;
+}
+function docProposal(d){
+  const c=d.company;
+  return `<div class="doc">
+    <h1 class="dt">품 의 서</h1>
+    <div class="meta"><div>기안일: ${fmtDateK(d.dates.proposal)}</div></div>
+    <table class="sign-tbl">
+      <tr><th style="width:33%;">담당</th><th style="width:33%;">검토</th><th>결재</th></tr>
+      <tr><td></td><td></td><td></td></tr>
+    </table>
+    <table>
+      <tr><th>사업명</th><td>${esc(d.projName)}</td></tr>
+      <tr><th>구매 목적</th><td>${esc(d.purpose||'')}</td></tr>
+      <tr><th>구매 업체</th><td>${esc(c.name)} (${esc(c.bizNo||'')})</td></tr>
+      <tr><th>구매 금액</th><td>일금 ${numToKorean(d.total)}원정 (₩${won(d.total)})</td></tr>
+    </table>
+    <p class="doc-foot">위 물품 구매를 품의하오니 재가하여 주시기 바랍니다.</p>
+    <p class="ct muted">※ 현재 임시 양식 — 향후 회사 양식으로 교체</p>
+  </div>`;
+}
+function docApproval(d){
+  const c=d.company;
+  let attach='';
+  if(c.bizLicense)attach+=`<div class="attach"><b>붙임 1. 사업자등록증</b><br><img src="${c.bizLicense}"></div>`;
+  if(c.bankbook)attach+=`<div class="attach"><b>붙임 2. 통장사본</b><br><img src="${c.bankbook}"></div>`;
+  return `<div class="doc">
+    <h1 class="dt">승 낙 서</h1>
+    <div class="meta"><div>작성일: ${fmtDateK(d.dates.approve)}</div></div>
+    <table>
+      <tr><th>사업명</th><td colspan="3">${esc(d.projName)}</td></tr>
+      <tr><th>업체명</th><td><span class="stamp-wrap">${esc(c.name)}${stampImg(c)}</span></td><th>대표자</th><td>${esc(c.ceo||'')}</td></tr>
+      <tr><th>사업자번호</th><td>${esc(c.bizNo||'')}</td><th>금액</th><td>₩${won(d.total)}</td></tr>
+    </table>
+    <p class="doc-foot">위 사업의 물품 납품 및 계약 내용을 승낙합니다.</p>
+    ${attach}
+    <p class="ct muted">※ 현재 임시 양식 — 향후 회사 양식으로 교체</p>
+  </div>`;
+}
+function docTrade(d){
+  const c=d.company;
+  return `<div class="doc">
+    <h1 class="dt">거 래 명 세 서</h1>
+    <div class="meta"><div>거래일: ${fmtDateK(d.dates.trade)}</div></div>
+    <table>
+      <tr><th colspan="6" style="text-align:left;">공급자</th></tr>
+      <tr><th>상호</th><td><span class="stamp-wrap">${esc(c.name)}${stampImg(c)}</span></td><th>대표자</th><td>${esc(c.ceo||'')}</td><th>사업자번호</th><td>${esc(c.bizNo||'')}</td></tr>
+      <tr><th>주소</th><td colspan="5">${esc(c.address||'')}</td></tr>
+    </table>
+    <table>
+      <tr><th style="width:34px;">No</th><th>물품명</th><th>규격</th><th style="width:50px;">수량</th><th style="width:90px;">단가</th><th style="width:100px;">금액</th><th style="width:90px;">비고</th></tr>
+      ${itemRows(d)}
+      <tr><th colspan="5" class="rt">합 계</th><td class="rt">${won(d.total)}</td><td></td></tr>
+    </table>
+    <p class="doc-foot">위와 같이 거래 명세를 통지합니다.</p>
+  </div>`;
+}
+function docInspect(d){
+  const c=d.company;
+  return `<div class="doc">
+    <h1 class="dt">물품검수조서</h1>
+    <div class="meta"><div>검수일: ${fmtDateK(d.dates.inspect)}</div></div>
+    <table class="sign-tbl">
+      <tr><th style="width:33%;">검수자</th><th style="width:33%;">입회자</th><th>책임자</th></tr>
+      <tr><td></td><td></td><td></td></tr>
+    </table>
+    <table>
+      <tr><th>사업명</th><td>${esc(d.projName)}</td><th>업체명</th><td>${esc(c.name)}</td></tr>
+    </table>
+    <table>
+      <tr><th style="width:34px;">No</th><th>물품명</th><th>규격</th><th style="width:50px;">수량</th><th style="width:90px;">단가</th><th style="width:100px;">금액</th><th style="width:90px;">비고</th></tr>
+      ${itemRows(d)}
+      <tr><th colspan="5" class="rt">합 계</th><td class="rt">${won(d.total)}</td><td></td></tr>
+    </table>
+    <p class="doc-foot">위 물품을 검수한 결과 이상 없음을 확인합니다.</p>
+    <p class="ct muted">※ 총액 3,000,000원 이상 자동 생성 · 임시 양식</p>
+  </div>`;
+}
+
+/* 한글 금액 (간이) */
+function numToKorean(num){
+  num=Math.floor(Number(num)||0);
+  if(num===0)return '영';
+  const d=['','일','이','삼','사','오','육','칠','팔','구'];
+  const small=['','십','백','천'];
+  const big=['','만','억','조'];
+  let res='';let unit=0;
+  while(num>0){
+    let part=num%10000;let str='';let u=0;let p=part;
+    while(p>0){const dig=p%10;if(dig)str=d[dig]+small[u]+str;p=Math.floor(p/10);u++;}
+    if(str)res=str+big[unit]+res;
+    num=Math.floor(num/10000);unit++;
+  }
+  return res;
+}
+
+/* ============ Init ============ */
+function init(){
+  const today=new Date();
+  document.getElementById('quoteDate').value=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+  const savedKey=localStorage.getItem('forest_ocrkey');
+  if(savedKey)document.getElementById('ocrKey').value=savedKey;
+  refreshCompanySelect();
+  recalcDates();
+  addRow();
+}
+init();
+</script>
+</body>
+</html>
