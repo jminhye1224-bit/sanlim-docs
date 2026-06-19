@@ -85,6 +85,7 @@ h3.sec{font-size:14px;margin:24px 0 8px;color:var(--green-dark);}
 .form-grid input[type=text]{width:100%;padding:6px 8px;border:1px solid var(--line);}
 .form-grid input[type=file]{font-size:12px;}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-offset:-1px;}
+input[type=checkbox],input[type=radio]{accent-color:var(--green);width:16px;height:16px;}
 
 /* ===== Buttons ===== */
 .btn{padding:8px 16px;border:1px solid var(--line-dark);background:#fff;color:var(--text);font-weight:600;}
@@ -145,6 +146,10 @@ table.grid tr:hover td{background:#FAFAFA;}
 .doc .doc-foot{margin-top:30px;text-align:center;font-size:15px;font-weight:700;}
 .doc .meta{display:flex;justify-content:space-between;margin-bottom:8px;}
 .doc .attach{margin-top:16px;}
+.doc.filedoc{padding:0;}
+.doc.filedoc .filecap{padding:8px 14px;font-weight:700;background:#f0f0f0;border-bottom:1px solid #ccc;}
+.doc.filedoc .fileimg{padding:14px;text-align:center;}
+.doc.filedoc img{max-width:100%;max-height:250mm;border:1px solid #ddd;}
 .doc .attach img{max-width:100%;border:1px solid #ccc;margin-top:6px;}
 
 @page{size:A4;margin:15mm;}
@@ -256,14 +261,58 @@ table.grid tr:hover td{background:#FAFAFA;}
 
   <!-- Step 4 -->
   <div class="panel no-print">
-    <div class="panel-head">Step 4. 서류 생성</div>
+    <div class="panel-head">Step 4. 출력 설정 및 서류 생성</div>
     <div class="panel-body">
+      <p class="muted" style="margin-top:0;">인쇄(PDF)에 포함할 서류를 선택하세요. 견적서·거래명세서·세금계산서는 업체가 준 파일(사진/스캔 이미지)을 올려 함께 출력할 수 있습니다.</p>
+      <table class="grid">
+        <thead>
+          <tr><th style="width:60px;">인쇄</th><th style="width:140px;">서류</th><th style="width:230px;">출력 소스</th><th>업체 제공 파일 (이미지)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="ct"><input type="checkbox" id="inc_quote" checked></td>
+            <td>견적서</td>
+            <td>
+              <label><input type="radio" name="src_quote" value="auto" checked> 자동생성</label>
+              <label style="margin-left:10px;"><input type="radio" name="src_quote" value="file"> 업체파일</label>
+            </td>
+            <td><input type="file" accept="image/*" onchange="onPrintFile(event,'quote')"> <span id="pf_quote" class="muted"></span></td>
+          </tr>
+          <tr>
+            <td class="ct"><input type="checkbox" id="inc_proposal" checked></td>
+            <td>품의서</td><td class="muted">자동생성</td><td class="muted">-</td>
+          </tr>
+          <tr>
+            <td class="ct"><input type="checkbox" id="inc_approval" checked></td>
+            <td>승낙서</td><td class="muted">자동생성</td><td class="muted">-</td>
+          </tr>
+          <tr>
+            <td class="ct"><input type="checkbox" id="inc_trade" checked></td>
+            <td>거래명세서</td>
+            <td>
+              <label><input type="radio" name="src_trade" value="auto" checked> 자동생성</label>
+              <label style="margin-left:10px;"><input type="radio" name="src_trade" value="file"> 업체파일</label>
+            </td>
+            <td><input type="file" accept="image/*" onchange="onPrintFile(event,'trade')"> <span id="pf_trade" class="muted"></span></td>
+          </tr>
+          <tr>
+            <td class="ct"><input type="checkbox" id="inc_tax"></td>
+            <td>세금계산서</td>
+            <td class="muted">업체파일</td>
+            <td><input type="file" accept="image/*" onchange="onPrintFile(event,'tax')"> <span id="pf_tax" class="muted"></span></td>
+          </tr>
+          <tr>
+            <td class="ct"><input type="checkbox" id="inc_inspect" disabled></td>
+            <td>물품검수조서</td><td class="muted">자동생성 (300만원 이상)</td><td class="muted">-</td>
+          </tr>
+        </tbody>
+      </table>
       <div class="btn-row">
         <button class="btn" onclick="tempSave()">임시 저장</button>
         <button class="btn btn-primary" onclick="generateDocs()">서류 미리보기</button>
         <button class="btn" onclick="window.print()">PDF 생성 (인쇄)</button>
       </div>
-      <p class="muted">PDF 생성은 현재 브라우저 인쇄 기능을 사용합니다. (추후 Google Apps Script 연동 예정)</p>
+      <p class="muted">체크된 서류만 미리보기·인쇄됩니다. 업체 제공 PDF는 사진/캡처(이미지)로 올리면 함께 한 PDF로 출력됩니다.</p>
     </div>
   </div>
 
@@ -425,6 +474,7 @@ function importData(e){
   r.readAsText(f);
 }
 let uploadBuffer={}; // bizLicense/bankbook/stamp dataURLs while editing
+let printFiles={};   // quote/trade/tax: 업체 제공 파일(이미지 dataURL)
 
 /* ============ Utils ============ */
 function won(n){return (Number(n)||0).toLocaleString('ko-KR');}
@@ -696,7 +746,10 @@ function calc(){
     tr.querySelector('.i-amount').textContent=won(amt);
   });
   document.getElementById('totalCell').textContent=won(total);
-  document.getElementById('inspectNotice').style.display=total>=3000000?'block':'none';
+  const needInspect=total>=3000000;
+  document.getElementById('inspectNotice').style.display=needInspect?'block':'none';
+  const incInspect=document.getElementById('inc_inspect');
+  if(incInspect){incInspect.disabled=!needInspect;incInspect.checked=needInspect;}
   return total;
 }
 function getItems(){
@@ -783,6 +836,7 @@ function loadHistory(id){
   document.getElementById('itemBody').innerHTML='';
   r.payload.items.forEach(it=>addRow(it.name,it.spec,it.qty,it.price,it.note));
   if(r.payload.items.length===0)addRow();
+  resetPrintSettings();
   window.scrollTo({top:0});
 }
 function delHistory(id){
@@ -790,13 +844,63 @@ function delHistory(id){
   DB.saveHistory(DB.history().filter(x=>x.id!==id));renderHistory();
 }
 
+/* ============ 출력 설정 / 업체 제공 파일 ============ */
+function onPrintFile(e,key){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    printFiles[key]=r.result;
+    document.getElementById('pf_'+key).textContent='등록됨';
+    // 파일을 올리면 해당 서류의 출력 소스를 자동으로 '업체파일'로
+    const radio=document.querySelector(`input[name=src_${key}][value=file]`);
+    if(radio)radio.checked=true;
+    const inc=document.getElementById('inc_'+key);
+    if(inc&&!inc.disabled)inc.checked=true;
+  };
+  r.readAsDataURL(f);
+}
+function resetPrintSettings(){
+  printFiles={};
+  ['quote','trade','tax'].forEach(k=>{
+    const lbl=document.getElementById('pf_'+k);if(lbl)lbl.textContent='';
+    const auto=document.querySelector(`input[name=src_${k}][value=auto]`);if(auto)auto.checked=true;
+  });
+  ['inc_quote','inc_proposal','inc_approval','inc_trade'].forEach(id=>{const e=document.getElementById(id);if(e)e.checked=true;});
+  const tax=document.getElementById('inc_tax');if(tax)tax.checked=false;
+  // 업체 제공 파일 입력 비우기 (Step 4)
+  document.querySelectorAll('#page-create input[type=file]').forEach(f=>f.value='');
+}
+function isChecked(id){const el=document.getElementById('inc_'+id);return el&&el.checked&&!el.disabled;}
+function srcIsFile(key){const r=document.querySelector(`input[name=src_${key}]:checked`);return r&&r.value==='file';}
+function fileDoc(title,dataUrl){
+  return `<div class="doc filedoc">
+    <div class="filecap">${esc(title)} (업체 제공)</div>
+    <div class="fileimg"><img src="${dataUrl}" alt="${esc(title)}"></div>
+  </div>`;
+}
+
 /* ============ 서류 미리보기 ============ */
 function generateDocs(){
   const d=gather();if(!d)return;
+  // 업체파일 소스로 지정했는데 파일이 없으면 중단
+  for(const [key,name] of [['quote','견적서'],['trade','거래명세서']]){
+    if(isChecked(key)&&srcIsFile(key)&&!printFiles[key]){
+      alert(name+': 출력 소스가 "업체파일"인데 파일이 없습니다. 파일을 올리거나 "자동생성"을 선택하세요.');return;
+    }
+  }
+  if(isChecked('tax')&&!printFiles.tax){alert('세금계산서: 파일을 올려주세요. (체크 해제 시 제외)');return;}
+
+  const parts=[];
+  if(isChecked('quote'))parts.push(srcIsFile('quote')?fileDoc('견적서',printFiles.quote):docQuote(d));
+  if(isChecked('proposal'))parts.push(docProposal(d));
+  if(isChecked('approval'))parts.push(docApproval(d));
+  if(isChecked('trade'))parts.push(srcIsFile('trade')?fileDoc('거래명세서',printFiles.trade):docTrade(d));
+  if(isChecked('tax'))parts.push(fileDoc('세금계산서',printFiles.tax));
+  if(isChecked('inspect'))parts.push(docInspect(d));
+
+  if(parts.length===0){alert('인쇄할 서류를 1개 이상 선택하세요.');return;}
   const area=document.getElementById('previewArea');
-  let html=docQuote(d)+docProposal(d)+docApproval(d)+docTrade(d);
-  if(d.total>=3000000)html+=docInspect(d);
-  area.innerHTML=html;
+  area.innerHTML=parts.join('');
   area.style.display='block';
   area.scrollIntoView({behavior:'auto'});
 }
